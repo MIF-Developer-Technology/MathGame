@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 class ResultActivity : AppCompatActivity() {
 
     lateinit var result : TextView
+    lateinit var highScoreText : TextView
     lateinit var playAgain : TextView
     lateinit var exit : TextView
 
@@ -18,11 +19,16 @@ class ResultActivity : AppCompatActivity() {
         setContentView(R.layout.activity_result)
 
         result = findViewById(R.id.textViewResult)
+        highScoreText = findViewById(R.id.textViewResultHighScore)
         playAgain = findViewById(R.id.buttonAgain)
         exit = findViewById(R.id.buttonExit)
 
         val score = intent.getIntExtra("score",0)
         result.text = "Your score: $score"
+        
+        val sharedPreferences = getSharedPreferences("MathGamePrefs", android.content.Context.MODE_PRIVATE)
+        val highScore = sharedPreferences.getInt("HIGH_SCORE", 0)
+        highScoreText.text = "High Score: $highScore"
 
         playAgain.setOnClickListener {
 

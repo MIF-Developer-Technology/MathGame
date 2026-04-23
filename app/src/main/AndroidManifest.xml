@@ -12,21 +12,7 @@
         android:supportsRtl="true"
         tools:targetApi="31">
 
-        <activity
-            android:name=".GameActivity4"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.GamePage" />
-        <activity
-            android:name=".GameActivity3"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.GamePage" />
-        <activity
-            android:name=".GameActivity2"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.GamePage" />
+
         <activity
             android:name=".ResultActivity"
             android:exported="false"

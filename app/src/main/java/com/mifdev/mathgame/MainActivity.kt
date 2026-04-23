@@ -1,11 +1,15 @@
 package com.mifdev.mathgame
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.SoundPool
 import android.os.Bundle
 import android.widget.Button
+import android.widget.RadioGroup
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 
@@ -15,6 +19,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var subtraction : Button
     private lateinit var multiplication : Button
     private lateinit var distribution : Button
+    
+    private lateinit var textHighScore : TextView
+    private lateinit var radioGroupDifficulty : RadioGroup
 
     // Untuk Suara Klik
     private var soundPool: SoundPool? = null
@@ -22,6 +29,8 @@ class MainActivity : AppCompatActivity() {
 
     // Untuk Musik Latar
     private var mediaPlayer: MediaPlayer? = null
+    
+    private lateinit var sharedPreferences: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,30 +63,43 @@ class MainActivity : AppCompatActivity() {
         subtraction = findViewById(R.id.buttonSub)
         multiplication = findViewById(R.id.buttonMulti)
         distribution = findViewById(R.id.buttonDistri)
+        
+        textHighScore = findViewById(R.id.textViewHighScore)
+        radioGroupDifficulty = findViewById(R.id.radioGroupDifficulty)
+        
+        sharedPreferences = getSharedPreferences("MathGamePrefs", Context.MODE_PRIVATE)
 
         addition.setOnClickListener {
-            playClickSound()
-            val intent = Intent(this@MainActivity, GameActivity::class.java)
-            startActivity(intent)
+            startGame("ADDITION")
         }
 
         subtraction.setOnClickListener {
-            playClickSound()
-            val intent = Intent(this@MainActivity, GameActivity2::class.java)
-            startActivity(intent)
+            startGame("SUBTRACTION")
         }
 
         multiplication.setOnClickListener {
-            playClickSound()
-            val intent = Intent(this@MainActivity, GameActivity3::class.java)
-            startActivity(intent)
+            startGame("MULTIPLICATION")
         }
 
         distribution.setOnClickListener {
-            playClickSound()
-            val intent = Intent(this@MainActivity, GameActivity4::class.java)
-            startActivity(intent)
+            startGame("DIVISION")
         }
+    }
+    
+    private fun startGame(operation: String) {
+        playClickSound()
+        val intent = Intent(this@MainActivity, GameActivity::class.java)
+        intent.putExtra("OPERATION", operation)
+        
+        val difficulty = when (radioGroupDifficulty.checkedRadioButtonId) {
+            R.id.radioEasy -> "EASY"
+            R.id.radioMedium -> "MEDIUM"
+            R.id.radioHard -> "HARD"
+            else -> "EASY"
+        }
+        intent.putExtra("DIFFICULTY", difficulty)
+        
+        startActivity(intent)
     }
 
     private fun playClickSound() {
@@ -88,6 +110,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Load High Score
+        val highScore = sharedPreferences.getInt("HIGH_SCORE", 0)
+        textHighScore.text = "High Score: $highScore"
+        
         // Mulai musik saat aplikasi dibuka/kembali
         try {
             mediaPlayer?.start()
