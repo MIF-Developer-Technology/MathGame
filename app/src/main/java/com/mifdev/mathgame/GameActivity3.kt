@@ -7,7 +7,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 import kotlin.random.Random
 
@@ -33,9 +36,16 @@ class GameActivity3 : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_game2)
 
-        supportActionBar!!.title = "Multiplication"
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        supportActionBar?.title = "Multiplication"
 
         textScore = findViewById(R.id.textViewScore)
         textLife = findViewById(R.id.textViewLife)
@@ -60,23 +70,24 @@ class GameActivity3 : AppCompatActivity() {
 
                 pauseTimer()
 
-                val userAnswer = input.toInt()
+                try {
+                    val userAnswer = input.toInt()
 
-                if (userAnswer == correctAnswer)
-                {
-
-                    userScore += 10
-                    textQuestion.text = "Congratulations! Your answer is correct."
-                    textScore.text = userScore.toString()
-
-                }
-                else
-                {
-
-                    userLife -= 1
-                    textQuestion.text = "Sorry! Your answer is wrong."
-                    textLife.text = userLife.toString()
-
+                    if (userAnswer == correctAnswer)
+                    {
+                        userScore += 10
+                        textQuestion.text = "Congratulations! Your answer is correct."
+                        textScore.text = userScore.toString()
+                    }
+                    else
+                    {
+                        userLife -= 1
+                        textQuestion.text = "Sorry! Your answer is wrong."
+                        textLife.text = userLife.toString()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(applicationContext, "Invalid input!", Toast.LENGTH_SHORT).show()
+                    startTimer()
                 }
 
             }
@@ -89,7 +100,7 @@ class GameActivity3 : AppCompatActivity() {
 
             editTextAnswer.setText("")
 
-            if (userLife == 0)
+            if (userLife <= 0)
             {
 
                 Toast.makeText(applicationContext, "Game Over!", Toast.LENGTH_LONG).show()
@@ -157,13 +168,20 @@ class GameActivity3 : AppCompatActivity() {
 
     fun pauseTimer()
     {
-        timer.cancel()
+        if (::timer.isInitialized) {
+            timer.cancel()
+        }
     }
 
     fun resetTimer()
     {
         timeLeftInMillis = startTimerInMillis
         updateText()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pauseTimer()
     }
 
 }

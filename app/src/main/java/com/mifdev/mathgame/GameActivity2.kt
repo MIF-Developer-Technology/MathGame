@@ -7,7 +7,10 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 import kotlin.random.Random
 
@@ -33,9 +36,16 @@ class GameActivity2 : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_game2)
 
-        supportActionBar!!.title = "Subtraction"
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        supportActionBar?.title = "Subtraction"
 
         textScore = findViewById(R.id.textViewScore)
         textLife = findViewById(R.id.textViewLife)
@@ -174,6 +184,11 @@ class GameActivity2 : AppCompatActivity() {
     {
         timeLeftInMillis = startTimerInMillis
         updateText()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pauseTimer()
     }
 
 }

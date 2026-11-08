@@ -10,6 +10,8 @@
         android:label="@string/app_name"
         android:roundIcon="@drawable/math_game"
         android:supportsRtl="true"
+        android:appCategory="game"
+        android:enableOnBackInvokedCallback="true"
         tools:targetApi="31">
 
         <activity
